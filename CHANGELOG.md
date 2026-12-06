@@ -8,6 +8,8 @@ once code ships.
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-06
+
 ### Added
 
 - **`recall-log.tsv` rows carry the recall's time (#193).** A fourth column,
@@ -1821,7 +1823,8 @@ success, and leaves an artifact it would itself call broken.
 - Token accounting (`ledger.tsv`) is built into the core loop.
 - Repository made public 2026-07-13; the dogfood shelf stays private.
 
-[Unreleased]: https://github.com/ignatenkofi/memshelf-mcp/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/ignatenkofi/memshelf-mcp/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/ignatenkofi/memshelf-mcp/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/ignatenkofi/memshelf-mcp/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ignatenkofi/memshelf-mcp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ignatenkofi/memshelf-mcp/compare/v0.1.0...v0.2.0
