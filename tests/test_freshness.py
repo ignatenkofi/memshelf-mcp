@@ -11,11 +11,13 @@
 опросить, нельзя записывать ни в «свежий», ни в «отставший».
 """
 
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+import memshelf_mcp
 from memshelf_mcp.core.freshness import (
     UNKNOWN,
     ConsumerReport,
@@ -145,6 +147,48 @@ def test_a_probeable_consumer_reports_what_it_serves(tmp_path):
     assert rep.served_dir is not UNKNOWN
     assert rep.served_sha is not UNKNOWN
     assert rep.declared_version is not UNKNOWN
+
+
+# ------------------------- проба отвечает за потребителя, а не за вызывающего (#215)
+
+CHECKOUT_PACKAGE = Path(memshelf_mcp.__file__).resolve().parent
+
+
+def _stale_consumer(tmp_path: Path, venv_consumer) -> tuple[Path, Path]:
+    """Потребитель, который обслуживает копию пакета с одной изменённой строкой."""
+    src = tmp_path / "consumer-src"
+    shutil.copytree(
+        CHECKOUT_PACKAGE, src / "memshelf_mcp", ignore=shutil.ignore_patterns("__pycache__")
+    )
+    init = src / "memshelf_mcp" / "__init__.py"
+    init.write_text(init.read_text(encoding="utf-8") + "# stale\n", encoding="utf-8")
+    return venv_consumer(tmp_path / "venv", src), src / "memshelf_mcp"
+
+
+def _assert_stale_consumer_is_seen(rep: ConsumerReport, served: Path) -> None:
+    assert rep.served_dir is not UNKNOWN, rep.findings
+    assert Path(rep.served_dir).resolve() == served.resolve(), (
+        "проба обязана назвать каталог, который импортирует сам потребитель, "
+        "а не чекаут вызывающего"
+    )
+    assert "served-code-differs" in [f.rule for f in rep.findings]
+
+
+def test_probe_ignores_the_callers_pythonpath(tmp_path, monkeypatch, venv_consumer):
+    """`refresh.sh --check` ставит PYTHONPATH на чекаут для себя; потребителю он не достаётся."""
+    python, served = _stale_consumer(tmp_path, venv_consumer)
+    monkeypatch.setenv("PYTHONPATH", str(CHECKOUT_PACKAGE.parent))
+    rep = probe_consumer("stale", "pipx", python, reference_sha=package_sha(CHECKOUT_PACKAGE))
+    _assert_stale_consumer_is_seen(rep, served)
+
+
+def test_probe_ignores_the_callers_working_directory(tmp_path, monkeypatch, venv_consumer):
+    """`python -c` кладёт текущий каталог первым в sys.path: запуск из `src/` чекаута."""
+    python, served = _stale_consumer(tmp_path, venv_consumer)
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    monkeypatch.chdir(CHECKOUT_PACKAGE.parent)
+    rep = probe_consumer("stale", "pipx", python, reference_sha=package_sha(CHECKOUT_PACKAGE))
+    _assert_stale_consumer_is_seen(rep, served)
 
 
 # -------------------------------------------------------------- хост

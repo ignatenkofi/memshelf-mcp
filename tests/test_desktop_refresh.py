@@ -78,26 +78,21 @@ def _run(*args: str, env: dict[str, str]) -> subprocess.CompletedProcess:
     )
 
 
-def _fake_extension(root: Path, name: str = "local.mcpb.test.memshelf") -> Path:
+def _fake_extension(venv_consumer, root: Path, name: str = "local.mcpb.test.memshelf") -> Path:
     """Расширение как его распаковывает Desktop: manifest.json, src/, .venv/bin/python.
 
-    Интерпретатор — обёртка над текущим python с PYTHONPATH на КОПИЮ пакета
-    внутри расширения: проба спрашивает `memshelf_mcp.__file__`, и ответ
-    обязан указывать в расширение, а не в чекаут.
+    Интерпретатор — настоящий venv, который видит КОПИЮ пакета внутри
+    расширения через свой site-packages, как у Desktop. Проба спрашивает
+    `memshelf_mcp.__file__`, и ответ обязан указывать в расширение, а не в
+    чекаут. Прежняя обёртка с собственным PYTHONPATH перебивала PYTHONPATH,
+    который `--check` ставит себе, и скрывала #215.
     """
     ext = root / name
     shutil.copytree(
         PACKAGE, ext / "src" / "memshelf_mcp", ignore=shutil.ignore_patterns("__pycache__")
     )
     (ext / "manifest.json").write_text('{"version": "0.3.0+gfixture"}\n', encoding="utf-8")
-    bindir = ext / ".venv" / "bin"
-    bindir.mkdir(parents=True)
-    wrapper = bindir / "python"
-    wrapper.write_text(
-        f'#!/bin/sh\nPYTHONPATH="{ext / "src"}" exec "{sys.executable}" "$@"\n',
-        encoding="utf-8",
-    )
-    wrapper.chmod(0o755)
+    venv_consumer(ext / ".venv", ext / "src")
     return ext
 
 
@@ -148,8 +143,8 @@ def test_check_without_extension_is_unknown_not_fresh(tmp_path):
     assert "НЕ ЗНАЮ" in r.stdout
 
 
-def test_check_extension_serving_the_checkout_is_fresh(tmp_path):
-    _fake_extension(tmp_path / "exts")
+def test_check_extension_serving_the_checkout_is_fresh(tmp_path, venv_consumer):
+    _fake_extension(venv_consumer, tmp_path / "exts")
     r = _run("--check", env={"MEMSHELF_EXTENSIONS_DIR": str(tmp_path / "exts")})
     assert r.returncode == 0, r.stdout + r.stderr
     assert "свежо" in r.stdout
@@ -157,8 +152,8 @@ def test_check_extension_serving_the_checkout_is_fresh(tmp_path):
     assert str(tmp_path / "exts") in r.stdout, "обслуживаемый каталог — внутри расширения"
 
 
-def test_check_notices_one_changed_line_in_the_extension(tmp_path):
-    ext = _fake_extension(tmp_path / "exts")
+def test_check_notices_one_changed_line_in_the_extension(tmp_path, venv_consumer):
+    ext = _fake_extension(venv_consumer, tmp_path / "exts")
     target = ext / "src" / "memshelf_mcp" / "__init__.py"
     target.write_text(target.read_text(encoding="utf-8") + "# stale\n", encoding="utf-8")
     r = _run("--check", env={"MEMSHELF_EXTENSIONS_DIR": str(tmp_path / "exts")})

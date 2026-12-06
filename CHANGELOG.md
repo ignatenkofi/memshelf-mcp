@@ -85,6 +85,20 @@ once code ships.
 
 ### Fixed
 
+- **The freshness probe reads the consumer, not its caller's environment
+  (#215).** `probe_consumer` started the consumer's interpreter with the
+  caller's `PYTHONPATH` and working directory. `refresh.sh --check` sets
+  `PYTHONPATH` to the checkout for its own use, and `python -c` puts the
+  working directory first on `sys.path`. Either way a Desktop extension that
+  served old code imported the checkout instead, and the probe compared the
+  checkout with itself: «свежо», rc 0. On 2026-12-06 that verdict came while
+  the extension was still serving code two releases back. `memshelf freshness`
+  had the same gap when run with `PYTHONPATH` set or from `src/`. The probe
+  now runs the interpreter with `-I`. The tests missed it because the fake
+  extension was a shell wrapper that set `PYTHONPATH` itself and so overrode
+  the inherited one. Fake consumers are now real venvs that see the package
+  through a `.pth` in their own site-packages (`venv_consumer` in
+  `tests/conftest.py`).
 - **The desktop bundle declares the package's own dependency floors again
   (#198).** `adapters/claude-desktop/build.py` still had `docshelf-mcp>=0.4.1`,
   `mcp>=2.0.0` and `pydantic>=2.6` after `pyproject.toml` had moved to 0.5.0,
