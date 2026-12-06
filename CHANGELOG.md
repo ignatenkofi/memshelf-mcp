@@ -16,6 +16,15 @@ once code ships.
   `adapters/shelf-repo/README.md` asks; the dogfood shelf's own pins moved
   in its PR the same day.
 
+### Security
+
+- **The release job publishes with `pypa/gh-action-pypi-publish` v1.14.3**
+  (`7245906`, the commit its tag points at; was `dc37677`, v1.14.2). The
+  release carries the fix for GHSA-5xjx-3w67-w9x9. GHCR serves an image for
+  the commit and none for the tag object, as the pin comment requires
+  (checked 2026-12-06). Same line as Dependabot's #212, which cannot pass
+  `pii self-verify`: Dependabot runs get no repository secrets.
+
 ## [0.4.1] — 2026-12-06
 
 ### Added
