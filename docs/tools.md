@@ -136,7 +136,8 @@ names the section to recall, not just the episode.
 
 **Semantic sidecar (#17).** Grep is an AND over literal tokens: a paraphrase,
 an inflected word, or a query in the other language misses. When the optional
-embedding sidecar is *usable* — `pip install 'memshelf-mcp[semantic]'` done, an
+embedding sidecar is *usable* — `pip install 'memshelf-mcp[semantic]'` done on
+Python 3.11+ (on 3.10 the extra installs nothing, #211), an
 index built with `memshelf semantic build --shelf …`, and `$MEMSHELF_SEMANTIC`
 not set to `off` — the tool fuses the grep ranking with a nearest-chunk
 ranking by reciprocal rank and reports `mode: "hybrid"`; every hit then

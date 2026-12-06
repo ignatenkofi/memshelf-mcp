@@ -303,6 +303,22 @@ once code ships.
   exits 1 instead of a traceback. In the issue's repro, run with and without
   `--date`, `git diff` after the amend is empty.
 
+### Security
+
+- **The locked dependencies carry no known advisories (#211).** The
+  scheduled SCA scan (osv-scanner over `uv.lock`) was red on main with
+  certifi 2026.7.22, opentelemetry-api 1.44.0 and filelock 4.0.8. The lock
+  now resolves certifi 2026.11.20, opentelemetry-api 1.46.1 and filelock
+  4.3.3. filelock reaches memshelf only through the `semantic` extra
+  (model2vec → huggingface-hub), and its first release without advisories,
+  4.3.0, needs Python 3.11, so
+  the extra now installs model2vec only on Python 3.11 and newer: on 3.10,
+  past its end of life on 2026-10-01, `pip install 'memshelf-mcp[semantic]'`
+  installs nothing, search stays grep-only, and `memshelf semantic build`
+  says the Python is too old instead of suggesting the install. The base
+  install still supports 3.10. osv.dev over all 59 locked packages: no
+  advisories.
+
 ## [0.4.0] — 2026-10-06
 
 ### Added
