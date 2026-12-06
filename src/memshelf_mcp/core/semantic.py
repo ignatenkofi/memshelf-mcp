@@ -26,6 +26,7 @@ import logging
 import math
 import os
 import re
+import sys
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -80,6 +81,11 @@ class Model2VecEmbedder:
 _EMBEDDERS: dict[str, Embedder] = {}
 
 
+#: The ``semantic`` extra installs model2vec only from this Python up (#211):
+#: below it, filelock (via huggingface-hub) has no release without advisories.
+MIN_PYTHON = (3, 11)
+
+
 def available() -> bool:
     """Whether the optional model package is importable."""
     return importlib.util.find_spec("model2vec") is not None
@@ -98,6 +104,12 @@ def _load_embedder(name: str) -> Embedder:
     """One model per process: loading takes seconds, a search should not."""
     if name not in _EMBEDDERS:
         if not available():
+            if sys.version_info[:2] < MIN_PYTHON:
+                major, minor = MIN_PYTHON
+                raise SemanticError(
+                    f"the semantic sidecar needs Python {major}.{minor} or newer: on this "
+                    "Python the memshelf-mcp[semantic] extra installs nothing (#211)"
+                )
             raise SemanticError(
                 "the semantic sidecar needs the model2vec package: pip install 'memshelf-mcp[semantic]'"
             )
