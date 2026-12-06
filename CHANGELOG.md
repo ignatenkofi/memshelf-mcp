@@ -8,6 +8,14 @@ once code ships.
 
 ## [Unreleased]
 
+### Changed
+
+- **The shelf-repo templates pin memshelf-mcp to `v0.4.1`.** Both
+  workflow templates (`shelf-derived.yml`, `shelf-pr-guard.yml`) moved from
+  `@v0.4.0` to the 0.4.1 release tag in one commit, as
+  `adapters/shelf-repo/README.md` asks; the dogfood shelf's own pins moved
+  in its PR the same day.
+
 ## [0.4.1] — 2026-12-06
 
 ### Added
