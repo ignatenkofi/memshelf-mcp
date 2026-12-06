@@ -50,6 +50,11 @@ then the proposed solution.
    both ends of the supported Python range, and also builds and starts the
    desktop bundle ([`adapters/claude-desktop/`](adapters/claude-desktop/)).
 
+   The suite drops every `MEMSHELF_*` variable from its environment
+   (`tests/conftest.py`), so a `MEMSHELF_CHECKOUT` or `MEMSHELF_SHELF_PATH`
+   kept exported in your shell does not change its result. The opt-in
+   switches pass through: `MEMSHELF_CONFORMANCE=1` and `MEMSHELF_TEST_*`.
+
    CI also runs `pii-mcp verify . --baseline tests/pii-baseline.json`
    (job `pii-self-verify`): the tree obeys the same no-real-PII policy the
    tool enforces on shelves. A new synthetic identity in a test or fixture
