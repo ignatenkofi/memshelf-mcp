@@ -215,7 +215,7 @@ prompt) injects the current `INDEX.md` — the entire standing memory cost.
 |---|---|---|
 | `memshelf_shelve` | `Shelf.add_document` + validation | Input: episode frontmatter fields, body sections, digest. Runs redaction → validates contract → writes → reindexes → auto-commits. Returns address + final digest + redaction report. |
 | `memshelf_recall` | `Shelf` read path | By id/path, optional `section` (H2 slug). Section-sized by default; whole episode only on request. |
-| `memshelf_search` | `Shelf.search` (+ embedding sidecar, #17) | Grep-level, returns addresses. When the optional sidecar is usable (`memshelf-mcp[semantic]` installed, index built under the state dir, `$MEMSHELF_SEMANTIC` not `off`) the grep and nearest-chunk rankings are fused by reciprocal rank; `mode` and per-hit `via` say which. Same signature either way. |
+| `memshelf_search` | `Shelf.search` (+ embedding sidecar, #17) | Grep-level, returns addresses. When the optional sidecar is usable (`memshelf-mcp[semantic]` installed, Python 3.11+, index built under the state dir, `$MEMSHELF_SEMANTIC` not `off`) the grep and nearest-chunk rankings are fused by reciprocal rank; `mode` and per-hit `via` say which. Same signature either way. |
 | `memshelf_index` | read `INDEX.md` | Session-start bootstrap and mid-session refresh. |
 | `memshelf_doctor` | `docshelf_doctor` + episode checks | Schema drift, missing digests, secret-shaped strings that slipped through, ledger consistency. |
 | `memshelf_stats` | `ledger.tsv` | Transparent token accounting: standing cost (INDEX + digests) vs shelved mass, compression ratio, per-episode and cumulative savings — same tokenizer methodology as docshelf's `benchmarks/token_savings.py`. |

@@ -940,7 +940,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Embedding sidecar for search (#17): build, status, drop.",
         description=(
             "The sidecar lives under the state directory, never in the shelf, and is "
-            "rebuilt from the episodes. Needs `pip install 'memshelf-mcp[semantic]'`. "
+            "rebuilt from the episodes. Needs `pip install 'memshelf-mcp[semantic]'` "
+            "on Python 3.11+. "
             f"${semantic.SEMANTIC_ENV}=off switches it off without dropping it."
         ),
     )
