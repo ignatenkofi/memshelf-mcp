@@ -284,6 +284,38 @@ def test_load_embedder_without_package_is_a_clean_error(monkeypatch):
         semantic._load_embedder("nope/model")
 
 
+def test_load_embedder_below_min_python_names_the_python(monkeypatch):
+    # The extra installs nothing below MIN_PYTHON (#211), so "pip install" would
+    # be advice that changes nothing; the error names the Python instead.
+    monkeypatch.setattr(semantic, "available", lambda: False)
+    monkeypatch.setattr(semantic, "MIN_PYTHON", (99, 0))
+    semantic._EMBEDDERS.pop("nope/model", None)
+    with pytest.raises(semantic.SemanticError, match="Python 99.0 or newer"):
+        semantic._load_embedder("nope/model")
+
+
+def test_semantic_extra_marker_matches_min_python():
+    from pathlib import Path
+
+    from packaging.requirements import Requirement
+
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # Python 3.10, the floor; pytest depends on tomli there
+        import tomli as tomllib
+
+    pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    project = tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]
+    (spec,) = project["optional-dependencies"]["semantic"]
+    req = Requirement(spec)
+    assert req.name == "model2vec"
+    assert req.marker is not None, "the extra must not install model2vec on 3.10 (#211)"
+    major, minor = semantic.MIN_PYTHON
+    below, at = f"{major}.{minor - 1}", f"{major}.{minor}"
+    assert req.marker.evaluate({"python_version": below}) is False
+    assert req.marker.evaluate({"python_version": at}) is True
+
+
 # --- CLI ----------------------------------------------------------------------
 
 

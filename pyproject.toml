@@ -59,8 +59,13 @@ dev = [
 ]
 # Embedding sidecar for search (#17). Static embeddings, no GPU, no service;
 # the default model downloads ~1 GB on first use.
+# Python 3.11+ only (#211): model2vec pulls filelock through huggingface-hub,
+# and filelock's advisories are fixed only in releases that need 3.11, so on
+# 3.10 the extra would install a vulnerable filelock with no way out. 3.10
+# reached end of life on 2026-10-01; there the extra installs nothing and
+# search stays grep-only.
 semantic = [
-    "model2vec>=0.9",
+    "model2vec>=0.9; python_version >= '3.11'",
 ]
 
 [project.scripts]
