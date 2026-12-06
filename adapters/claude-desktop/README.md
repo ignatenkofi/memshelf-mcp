@@ -134,7 +134,7 @@ flag a current bundle as stale. `memshelf freshness` still marks such a bundle
 `mcpb validate` reads the manifest and stops there. This does not:
 
 ```sh
-python3 adapters/claude-desktop/try_bundle.py dist/memshelf-0.3.0-uv.mcpb
+python3 adapters/claude-desktop/try_bundle.py dist/memshelf-0.4.1-uv.mcpb
 ```
 
 It unpacks the bundle, expands the manifest's own `${__dirname}` and
@@ -182,7 +182,7 @@ reinstall it to clear the warning. If the copy is meant to differ, set
 ## Layout of what gets built
 
 ```
-memshelf-0.3.0-uv.mcpb            memshelf-0.3.0-macos-arm64.mcpb
+memshelf-0.4.1-uv.mcpb            memshelf-0.4.1-macos-arm64.mcpb
 ├── manifest.json                 ├── manifest.json
 ├── pyproject.toml                ├── runtime/            <- CPython 3.12, pruned
 └── src/                          └── server/
